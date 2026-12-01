@@ -1,0 +1,7 @@
+{
+  "UpgradeMyTokenV2Module": {
+    "proxyAddress": "0xE0DC10e9aEa905f9174F45658695359be66117Ce",
+    "proxyAdminAddress": "0x8Be719522175f09210B775827747A35d1C46a1D1",
+    "maxSupply": "1000101000000000000000000"
+  }
+}
