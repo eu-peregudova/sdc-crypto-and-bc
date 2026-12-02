@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_34-ce1279d56429a5328d94f0b41c01f98f6ae46a1e",
+  "solcVersion": "0.8.34",
+  "solcLongVersion": "0.8.34+commit.80d5c536",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.21.2"
+  },
+  "userSourceNameMap": {
+    "contracts/MultiSig.sol": "project/contracts/MultiSig.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "osaka",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/MultiSig.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity 0.8.34;\n\ncontract CourseMultiSig {\n  struct Proposal {\n    address payable recipient;\n    uint256 amount;\n    uint256 approvals;\n    bool executed;\n  }\n\n  address[] public owners;\n  mapping(address => bool) public isOwner;\n  uint256 public immutable threshold;\n\n  Proposal[] private proposals;\n  mapping(uint256 => mapping(address => bool)) public approved;\n\n  error InvalidThreshold();\n  error InvalidOwner(address owner);\n  error NotOwner(address caller);\n  error InvalidPayment();\n  error UnknownProposal(uint256 id);\n  error AlreadyExecuted(uint256 id);\n  error AlreadyApproved(uint256 id, address owner);\n  error NotApproved(uint256 id, address owner);\n  error TooFewApprovals(uint256 have, uint256 need);\n  error InsufficientBalance(uint256 have, uint256 need);\n  error PaymentFailed();\n\n  event Deposited(address indexed sender, uint256 amount);\n  event Submitted(\n    uint256 indexed id,\n    address indexed proposer,\n    address indexed recipient,\n    uint256 amount\n  );\n  event Confirmed(uint256 indexed id, address indexed owner);\n  event Revoked(uint256 indexed id, address indexed owner);\n  event Executed(uint256 indexed id, address indexed executor);\n\n  constructor(address[] memory initialOwners, uint256 required) {\n    if (required == 0 || required > initialOwners.length) {\n        revert InvalidThreshold();\n    }\n    for (uint256 i = 0; i < initialOwners.length; ++i) {\n        address owner = initialOwners[i];\n        if (owner == address(0) || isOwner[owner]) {\n            revert InvalidOwner(owner);\n        }\n        isOwner[owner] = true;\n        owners.push(owner);\n    }\n    threshold = required;\n  }\n\n  modifier onlyOwner() {\n    if (!isOwner[msg.sender]) revert NotOwner(msg.sender);\n    _;\n  }\n\n  receive() external payable {\n    emit Deposited(msg.sender, msg.value);\n  }\n\n  function proposalCount() external view returns (uint256) {\n    return proposals.length;\n  }\n\n  function getProposal(uint256 id) external view returns (Proposal memory) {\n    if (id >= proposals.length) revert UnknownProposal(id);\n    return proposals[id];\n  }\n\n  function submit(\n    address payable recipient,\n    uint256 amount\n  ) external onlyOwner returns (uint256 id) {\n    if (recipient == address(0) || amount == 0) revert InvalidPayment();\n    id = proposals.length;\n    proposals.push(Proposal(recipient, amount, 0, false));\n    emit Submitted(id, msg.sender, recipient, amount);\n  }\n\n  function confirm(uint256 id) external onlyOwner {\n    Proposal storage p = _pending(id);\n    if (approved[id][msg.sender]) revert AlreadyApproved(id, msg.sender);\n    approved[id][msg.sender] = true;\n    ++p.approvals;\n    emit Confirmed(id, msg.sender);\n  }\n\n  function revoke(uint256 id) external onlyOwner {\n    Proposal storage p = _pending(id);\n    if (!approved[id][msg.sender]) revert NotApproved(id, msg.sender);\n    approved[id][msg.sender] = false;\n    --p.approvals;\n    emit Revoked(id, msg.sender);\n  }\n\n  function execute(uint256 id) external onlyOwner {\n    Proposal storage p = _pending(id);\n    if (p.approvals < threshold) {\n        revert TooFewApprovals(p.approvals, threshold);\n    }\n    uint256 balance = address(this).balance;\n    if (balance < p.amount) revert InsufficientBalance(balance, p.amount);\n\n    p.executed = true;\n    (bool ok, ) = p.recipient.call{value: p.amount}(\"\");\n    if (!ok) revert PaymentFailed();\n\n    emit Executed(id, msg.sender);\n  }\n\n  function _pending(uint256 id) private view returns (Proposal storage p) {\n    if (id >= proposals.length) revert UnknownProposal(id);\n    p = proposals[id];\n    if (p.executed) revert AlreadyExecuted(id);\n  }\n}\n"
+      }
+    }
+  }
+}

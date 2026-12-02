@@ -7,5 +7,6 @@
   "MyTokenProxyModule#IProxyAdmin": "0x8Be719522175f09210B775827747A35d1C46a1D1",
   "UpgradeMyTokenV2Module#IProxyAdmin": "0x8Be719522175f09210B775827747A35d1C46a1D1",
   "UpgradeMyTokenV2Module#MyTokenV1": "0xE0DC10e9aEa905f9174F45658695359be66117Ce",
-  "UpgradeMyTokenV2Module#MyTokenV2": "0xde67aFe14f027Fe28555Ff15fD87075D07e1FC54"
+  "UpgradeMyTokenV2Module#MyTokenV2": "0xde67aFe14f027Fe28555Ff15fD87075D07e1FC54",
+  "CourseMultiSigModule#CourseMultiSig": "0x94bB112C5Fb2c33623c53EE59C5640Adda216344"
 }

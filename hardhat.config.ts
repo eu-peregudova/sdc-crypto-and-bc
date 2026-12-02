@@ -38,7 +38,10 @@ export default defineConfig({
       type: "http",
       chainType: "l1",
       url: configVariable("AVALANCHE_FUJI_RPC_URL"),
-      accounts: [configVariable("AVALANCHE_FUJI_PRIVATE_KEY")],
+      accounts: [
+        configVariable("AVALANCHE_FUJI_PRIVATE_KEY"),
+        configVariable("AVALANCHE_FUJI_ACC2_PRIVATE_KEY"),
+      ],
     },
   },
 });
